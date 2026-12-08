@@ -7,7 +7,7 @@ allowed-tools: Read, Glob, Grep, Write, Bash, AskUserQuestion, Bash(bash "*/.cla
 model: sonnet
 ---
 
-!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys automation,workflow,qa.level`
+!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys automation,workflow,qa.level,sprint_length,milestone_length`
 
 # Retrospective
 
@@ -77,6 +77,8 @@ Read the sprint or milestone plan from the appropriate location:
 
 - Sprint plans: `production/sprints/`
 - Milestone definitions: `production/milestones/`
+
+When a sprint or milestone file has no dates, use `cadence.sprint_length` (resolved above; at `none`, a week of work) and `cadence.milestone_length` as the expected window. A date in the file always wins.
 
 **Also check for `production/sprint-status.yaml`**: if it exists, read it alongside the sprint plan. It is the authoritative source for actual story completion status (status: done, completed dates, blockers). Use it as the primary source for completion metrics in Phase 3. Fall back to markdown scanning only if the yaml does not exist. Note discrepancies between the yaml and the sprint plan (e.g., stories in yaml not in plan, or vice versa).
 

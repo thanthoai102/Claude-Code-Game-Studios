@@ -7,7 +7,7 @@ allowed-tools: Read, Glob, Grep, Write, Agent, AskUserQuestion, Bash(bash "*/.cl
 model: sonnet
 ---
 
-!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,workflow`
+!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,workflow,milestone_length`
 
 Resolved above — use as-is; `--review` overrides `review_mode` for this run. No
 block → defaults in `.claude/docs/config-resolution.md`.
@@ -62,6 +62,8 @@ Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
 
 Read the milestone definition from `production/milestones/` if it exists. If the
 argument is `current`, use the most recently modified milestone file.
+
+The review window comes from `cadence.milestone_length` (resolved above; `4w`, `6w`, `8w` or `12w`, default `8w`) when the milestone definition gives no dates. A date in the milestone file always wins.
 
 > **No skill writes `production/milestones/`** — definitions are authored by hand
 > from `.claude/docs/templates/milestone-definition.md`, so most projects have

@@ -7,7 +7,7 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash 
 model: sonnet
 ---
 
-!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,story_granularity,workflow`
+!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,story_granularity,workflow,sprint_length`
 
 Resolved above — use as-is; `--review` overrides `review_mode`. No block →
 defaults in `.claude/docs/config-resolution.md`.
@@ -39,6 +39,8 @@ Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
 many stories to allocate per sprint, scaled by velocity: **2–4** at `coarse` (the default, via `rigor: minimal`),
 **6–10** at `balanced` (`rigor: standard`), **15–25** at `fine`. A Ready backlog
 smaller than the range is planned whole — never padded with invented stories.
+
+**`cadence.sprint_length`** (resolved above; `1w`, `2w`, `3w`, `4w` or `none`, default `2w`) — it sets the sprint's date range and the total days in its Capacity figures. At `none` there are no sprint boundaries: emit a continuous-flow plan with a weekly capacity figure and no fixed end date.
 
 **Review mode check** (before gates run):
 - Use the review mode from the resolved block above (`--review` overrides it

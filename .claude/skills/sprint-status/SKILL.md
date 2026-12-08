@@ -7,7 +7,7 @@ allowed-tools: Read, Glob, Grep, Bash(bash "*/.claude/skills/sprint-status/../..
 model: haiku
 ---
 
-!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys story_granularity,workflow`
+!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys story_granularity,workflow,sprint_length`
 
 
 
@@ -90,6 +90,8 @@ Using today's date and the sprint end date from the sprint file, calculate:
 - Days elapsed
 - Days remaining
 - Percentage of time consumed
+
+The burn-down x-axis spans `cadence.sprint_length` (resolved above). At `none` there is no sprint end date: skip the day count and say so.
 
 If the sprint file does not include explicit dates, note "Sprint dates not
 found — burndown assessment skipped."

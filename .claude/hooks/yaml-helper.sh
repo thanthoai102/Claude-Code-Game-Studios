@@ -468,7 +468,6 @@ qa.level::minimal|standard|full
 team.size::individual|small|studio
 performance.enforce::warn|block|off
 platform.cert_tier::none|itch|steam|console
-accessibility.target::none|standard|aaa
 engine.name::Godot|Unity|Unreal
 project.stage::Concept|Systems Design|Technical Setup|Pre-Production|Production|Polish|Release
 testing.strict.logic::true|false
@@ -524,8 +523,7 @@ testing.strict.visual
 testing.strict.ui
 testing.strict.config
 performance.enforce
-features.session_state
-features.token_budget_warn_at"
+features.session_state"
 
 is_locally_overridable() {
   local path="$1"
@@ -1006,7 +1004,9 @@ EOF
 _yaml_helper_defaults="\
 modes.automation::collaborative
 modes.rigor::minimal
-performance.enforce::warn"
+performance.enforce::warn
+cadence.sprint_length::2w
+cadence.milestone_length::8w"
 
 # Rigor expansion — one asked-at-/start knob that supplies four.
 #
@@ -1420,7 +1420,9 @@ resolve_config() {
               modes.story_granularity:story_granularity \
               qa.level:qa.level \
               team.size:team.size \
-              project.stage:project.stage; do
+              project.stage:project.stage \
+              cadence.sprint_length:sprint_length \
+              cadence.milestone_length:milestone_length; do
     _rc_want "${pair##*:}" || continue
     v=$(resolve_setting "${pair%%:*}")
     s="${v#*$(printf '\t')}"; v="${v%%$(printf '\t')*}"
