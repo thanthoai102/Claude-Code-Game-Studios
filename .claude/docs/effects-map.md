@@ -123,7 +123,6 @@ The rule for deciding which side a setting belongs on:
 | `testing.strict.*` (each type) | Whether failures block your local work (CI still enforces project.yaml defaults) |
 | `performance.enforce` | Whether budget violations block your local work (CI enforces project defaults) |
 | `features.session_state` | Your session tracking preference |
-| `features.token_budget_warn_at` | Your personal cost threshold |
 
 **Locked to `project.yaml`** (project-wide — would create artifact divergence if local):
 
@@ -135,7 +134,6 @@ The rule for deciding which side a setting belongs on:
 | `naming.*` | Code conventions must be consistent across team |
 | `platform.*` | Game facts (what platforms it ships on) |
 | `performance.target_framerate`, `frame_budget_ms`, `draw_call_limit`, `memory_ceiling_mb` | Game budgets, shared targets |
-| `accessibility.target` | Game commitment, project-wide |
 | `cadence.*` | Sprint/milestone length affects team coordination |
 | `modes.rigor` | Fronts the four below — locked for the same reason they are |
 | `modes.workflow` and `workflow_overrides` | Affects which sections are required in authored docs |
@@ -143,7 +141,6 @@ The rule for deciding which side a setting belongs on:
 | `docs.density` | Affects how deep authored docs are — team must produce consistent docs |
 | `qa.level` | Affects what test evidence stories must include on disk |
 | `qa.coverage_minimum` | Project quality bar |
-| `strict_gate_checks` | Affects whether `project.stage` advances — a project-wide write |
 | `commands.*` | Build/test commands are project facts |
 | `testing.framework` | Whole project uses one framework |
 
@@ -225,7 +222,7 @@ Example of what the whitelist prevents:
 > GDDs and fails.
 
 This can't happen because `modes.workflow` is locked to `project.yaml`. Same
-for `qa.level`, `docs.density`, `strict_gate_checks`, `naming.*`, and every
+for `qa.level`, `docs.density`, `naming.*`, and every
 other setting that affects what artifacts exist on disk.
 
 Personal experience settings (`automation`, `review_mode`, `team.size`,
@@ -1241,46 +1238,6 @@ closing, or produces a warning and lets work continue — per test type
 
 ---
 
-## strict_gate_checks
-
-> ### RESERVED - NOT IMPLEMENTED
->
-> **No skill or hook reads this setting. Setting it has no effect.** Everything
-> below describes the intended design, not current behaviour.
->
-> The value is not checked when you set it, and nothing reads it.
-
-**Controls:** Whether phase gate failures block stage transition or just warn
-**Values:** `true` | `false`
-**Default:** `true`
-**Set by:** `/settings`
-**Read by:** nothing yet (intended reader: `/gate-check`)
-
-**Priority chain:** `strict_gate_checks` in `project.yaml` → hardcoded default of `true`
-
-> **Different from `review_mode: solo`.** `review_mode: solo` skips the gate
-> *entirely* — directors don't even run. `strict_gate_checks: false` runs the
-> gate normally but treats the verdict as advisory.
-
----
-
-### Value intent
-
-| Value | Behavior |
-|-------|----------|
-| `true` | Default. FAIL or BLOCKING-CONCERNS verdict stops the stage transition. `project.stage` is not advanced. User must address findings and re-run gate. |
-| `false` | All gate verdicts are advisory. `/gate-check` still runs and reports findings. `project.stage` advances on user confirmation regardless of verdict. |
-
----
-
-### Affected skills
-
-| Skill | true | false |
-|-------|------|-------|
-| **gate-check** | FAIL verdict stops execution before writing new stage; CONCERNS verdict prompts user but defaults to "stay at current stage." | All verdicts surfaced as informational; user is asked "advance anyway?" with default Yes. |
-
----
-
 ## team.size
 
 **Controls:** Which agents are active by default — solo devs shouldn't get studio-grade gating on every change
@@ -1462,63 +1419,7 @@ must tell them apart)
 
 ---
 
-## accessibility.target
-
-> ### RESERVED - NOT IMPLEMENTED
->
-> **No skill or hook reads this setting. Setting it has no effect.** Everything
-> below describes the intended design, not current behaviour.
->
-> The value is checked for valid spelling when you set it, and then ignored.
-> The accessibility-specialist routing and the Polish-stage audit described
-> below **do not happen at any level** — `/team-ui`, `/team-level`,
-> `/team-polish` and `/gate-check` do not read this setting, and `/start`
-> does not ask for it.
-
-**Controls:** Accessibility commitment level — routes accessibility specialist and gates audit requirements
-**Values:** `none` | `standard` | `aaa`
-**Default:** `none`
-**Set by:** `/settings`
-**Read by:** nothing yet (intended readers: `/team-ui`, `/team-level`, `/team-polish`, `/gate-check`)
-
-**Priority chain:** `accessibility.target` in `project.yaml` → hardcoded default of `none`
-
-> **Default is `none`, not `standard`.** Most CCGS users are solo devs and jam-game
-> makers — defaulting to `standard` would auto-spawn the accessibility specialist
-> for projects where it's overhead. `/start` does not ask about it; you set it with
-> `/settings`.
-
----
-
-### Value intent
-
-| Value | Required features | Specialist routing |
-|-------|-------------------|--------------------|
-| `none` | None enforced | `accessibility-specialist` not spawned |
-| `standard` | Colorblind-safe palette, subtitles for any voice content, key remapping | `accessibility-specialist` runs in team-ui, team-level |
-| `aaa` | Full Game Accessibility Guidelines: motor, vision, hearing, cognitive categories | `accessibility-specialist` runs in all team-* skills; mandatory audit at Polish stage |
-
----
-
-### Affected skills
-
-| Skill | none | standard | aaa |
-|-------|------|----------|-----|
-| **team-ui** | accessibility-specialist not spawned | accessibility-specialist included for HUD/menu reviews | accessibility-specialist included for every screen + accessibility audit pass |
-| **team-level** | accessibility-specialist not spawned | accessibility-specialist reviews level for colorblind safety and signposting | accessibility-specialist reviews for full mobility/audio/cognitive considerations |
-| **team-polish** | No accessibility pass | Final accessibility pass added | Full accessibility audit required before completion |
-| **gate-check** | No accessibility check at any stage | Polish gate checks for the standard required features | Polish gate requires full Game Accessibility Guidelines compliance audit |
-
----
-
 ## cadence.sprint_length and cadence.milestone_length
-
-> ### RESERVED - NOT IMPLEMENTED
->
-> **No skill or hook reads this setting. Setting it has no effect.** Everything
-> below describes the intended design, not current behaviour.
->
-> No reference anywhere outside this file.
 
 **Controls:** Default sprint and milestone durations for planning
 **Values:**
@@ -1526,7 +1427,7 @@ must tell them apart)
 - `milestone_length`: `4w` | `6w` | `8w` | `12w`
 **Defaults:** `sprint_length: 2w`, `milestone_length: 8w`
 **Set by:** `/settings`
-**Read by:** nothing yet (intended readers: `/sprint-plan`, `/milestone-review`, `/sprint-status`, future velocity tracking)
+**Read by:** `/sprint-plan`, `/milestone-review`, `/sprint-status`, `/retrospective`
 
 **Priority chain:** `cadence.*` in `project.yaml` → hardcoded defaults
 
@@ -1660,49 +1561,6 @@ required at `standard` and `minimal` levels.
 | **sprint-status** | Displays current stage in status summary. |
 | **day-one-patch** | Proceeds only when the stage is `Release` or `Polish`; otherwise says it is not appropriate yet. |
 | **team-release** | Stops before Phase 1 unless the stage is `Release` ("run `/gate-check release` first"); proceeding takes an explicit override, recorded in the go/no-go record and the report. Never writes the stage. |
-
----
-
-## project.kind
-
-> ### RESERVED - NOT IMPLEMENTED
->
-> **No skill or hook reads this setting. Setting it has no effect.** Everything
-> below describes the intended design, not current behaviour.
->
-> No reference anywhere outside this file.
-
-**Controls:** What type of project this is — routes skill subsets
-**Values:** `game` | `tool` | `engine` | `mod` | `library`
-**Default:** `game`
-**Set by:** `/start`, `/setup-engine`
-**Read by:** Many skills (advisory routing — see below)
-
-**Priority chain:** `project.kind` in `project.yaml` → hardcoded default of `game`
-
----
-
-### Value intent
-
-| Value | Meaning | What's deactivated |
-|-------|---------|-------------------|
-| `game` | Default. Full CCGS framework applies. | Nothing |
-| `tool` | Developer tool, not a game | Skip art bible, narrative, level design, playtesting |
-| `engine` | Custom engine or library underneath games | Skip game-specific concerns entirely (narrative, art, playtest) |
-| `mod` | Mod for an existing game | Skip engine setup; assume parent engine; reduce architecture scope |
-| `library` | Reusable library | Emphasize tests + API design; design docs lighter; no asset pipeline |
-
----
-
-### Affected skills
-
-| Skill | game | tool | engine | mod | library |
-|-------|------|------|--------|-----|---------|
-| **brainstorm** | Full game-concept output | Tool concept output (user, problem, solution) | Engine concept (target use cases, scope) | Mod concept (what changes) | Library concept (API surface, target consumers) |
-| **art-bible** | Required at appropriate workflow level | Skipped | Skipped | Optional (depends on visual scope) | Skipped |
-| **map-systems** | Full game systems decomposition | Tool subsystems | Engine subsystems | Modified-system map | Library module map |
-| **playtest-report** | Required at appropriate stages | Skipped or replaced with user testing | Skipped | Required (compatibility testing) | Skipped or replaced with API usage testing |
-| **setup-engine** | Game engine setup | Skipped or replaced with build tool setup | Self-referential — engine IS the project | Parent engine assumed | Skipped or replaced with library scaffolding |
 
 ---
 
@@ -2134,40 +1992,6 @@ the `<!-- CHECKPOINT -->` block; the others append a SESSION EXTRACT.
 
 ---
 
-## features.token_budget_warn_at
-
-> ### RESERVED - NOT IMPLEMENTED
->
-> **No skill or hook reads this setting. Setting it has no effect.** Everything
-> below describes the intended design, not current behaviour.
->
-> The value is not checked when you set it, and nothing reads it.
-> Nothing warns at any threshold.
-
-**Controls:** Context usage threshold at which session warnings fire
-**Values:** float between 0.0 and 1.0
-**Default:** `0.7` (warn at 70%)
-**Set by:** `/settings`
-**Read by:** nothing yet (intended readers: `pre-compact.sh`, `session-start.sh`, `statusline.sh`)
-
-**Priority chain:** `features.token_budget_warn_at` in `project.yaml` → hardcoded default of `0.7`
-
-> Surfaces a warning when session context usage exceeds the threshold. Helps
-> cost-conscious users hit `/clear` before runaway sessions. Set to `1.0` to
-> disable.
-
----
-
-### Behavior
-
-| Threshold | What fires |
-|-----------|-----------|
-| Below `warn_at` | No warning |
-| At or above `warn_at` | `statusline.sh` shows context usage in yellow; next session-start hook emits a one-line note: *"Last session reached [X]% context — consider /clear if continuing work."* |
-| At 90%+ | Yellow becomes red regardless of `warn_at` value |
-
----
-
 ## schema_version
 
 **Controls:** Which version of the project.yaml schema this file conforms to
@@ -2323,7 +2147,6 @@ project:
   genre: "ARPG"
   version: "0.1.0"
   stage: Concept             # Concept | Systems Design | Technical Setup | Pre-Production | Production | Polish | Release
-  kind: game                 # game | tool | engine | mod | library
 
 modes:
   review_mode: lean          # full | lean | solo
@@ -2361,7 +2184,6 @@ qa:
   level: standard            # minimal | standard | full
   coverage_minimum: null     # integer 0-100; only enforced at level: full
 
-strict_gate_checks: true     # phase gate failures block stage transition
 
 team:
   size: individual           # individual | small | studio
@@ -2418,7 +2240,6 @@ commands:                    # simple string OR OS-aware map per command
 
 features:
   session_state: on          # off | on
-  token_budget_warn_at: 0.7  # 0.0-1.0; warn at this context % usage
 ```
 
 And a minimal sparse `project.local.yaml` example — a single developer who wants autonomous mode locally:
