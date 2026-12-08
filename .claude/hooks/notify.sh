@@ -56,17 +56,21 @@ fi
 # notification that never appears.
 MESSAGE_SAFE=$(printf '%s' "$MESSAGE" | head -c 200 | sed "s/'/''/g")
 
-# Show Windows balloon tip notification (works on all Windows 10/11 without extra modules)
-powershell.exe -NonInteractive -WindowStyle Hidden -Command "
-  Add-Type -AssemblyName System.Windows.Forms
-  \$notify = New-Object System.Windows.Forms.NotifyIcon
-  \$notify.Icon = [System.Drawing.SystemIcons]::Information
-  \$notify.BalloonTipTitle = 'Claude Code'
-  \$notify.BalloonTipText = '$MESSAGE_SAFE'
-  \$notify.Visible = \$true
-  \$notify.ShowBalloonTip(5000)
-  Start-Sleep -Seconds 6
-  \$notify.Dispose()
-" 2>/dev/null &
+# Show Windows balloon tip notification (works on all Windows 10/11 without extra modules).
+# Only where powershell.exe exists: on macOS and Linux the hook is a no-op, as
+# the README says, instead of relying on a silent "command not found".
+if command -v powershell.exe >/dev/null 2>&1; then
+  powershell.exe -NonInteractive -WindowStyle Hidden -Command "
+    Add-Type -AssemblyName System.Windows.Forms
+    \$notify = New-Object System.Windows.Forms.NotifyIcon
+    \$notify.Icon = [System.Drawing.SystemIcons]::Information
+    \$notify.BalloonTipTitle = 'Claude Code'
+    \$notify.BalloonTipText = '$MESSAGE_SAFE'
+    \$notify.Visible = \$true
+    \$notify.ShowBalloonTip(5000)
+    Start-Sleep -Seconds 6
+    \$notify.Dispose()
+  " 2>/dev/null &
+fi
 
 echo "Notification: $MESSAGE_SAFE"
