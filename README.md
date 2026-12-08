@@ -404,6 +404,16 @@ This is a **template**, not a locked framework. Everything is meant to be custom
 
 Primary development on **Windows 10** with Git Bash. The hooks and scripts are also tested on **macOS** — its stock bash 3.2 and BSD tools, with and without `jq` — and on **Linux**. All hooks use POSIX-compatible patterns (`grep -E`, not `grep -P`) and include fallbacks for missing tools. The `notify.sh` hook uses PowerShell for Windows toast notifications and is a no-op elsewhere — desktop notifications on macOS/Linux are not yet wired. Please file issues for any platform-specific breakage.
 
+### Testing the hooks
+
+`tests/hooks/run-hook-tests.sh` runs black-box tests for the hooks in `.claude/hooks/`. Each test builds a throwaway git project in a temp directory, pipes a Claude Code-style JSON payload into the hook, and checks the exit code and output. The real repository is never written to.
+
+```bash
+bash tests/hooks/run-hook-tests.sh
+```
+
+It covers syntax for every hook, empty and malformed stdin, the commit, push, asset, and skill validators (including the no-`jq` fallback), the logging hooks, and the `yaml-helper.sh` key reader. The script needs only bash and POSIX tools. It was run on Linux; the macOS (bash 3.2, BSD tools) run is still to be done.
+
 ## Community
 
 - **Discussions** — [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions) for questions, ideas, and showcasing what you've built
